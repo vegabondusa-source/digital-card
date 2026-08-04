@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Saroj Gautam — Digital Visiting Card</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@300;400;500;600;700&display=swap');
+
+  :root{
+    --navy:#132a4a;
+    --navy-2:#1c3a63;
+    --amber:#f5a623;
+    --amber-2:#ffcc4d;
+    --rust:#e0522b;
+    --slate:#3b7d8c;
+    --olive:#7a8c3f;
+    --cream:#fffaf0;
+    --paper:#fff6e6;
+    --ink:#1a1a1a;
+    --ink-soft:#5a5548;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 10% 12%, #fff3d6 0%, transparent 42%),
+      radial-gradient(circle at 92% 88%, #ffe3cc 0%, transparent 40%),
+      var(--cream);
+    font-family:'Jost', sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 14px;
+  }
+
+  .stage{ width:100%; max-width:500px; }
+
+  .hint{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:11px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    margin-bottom:16px;
+    font-weight:500;
+  }
+
+  .card{ position:relative; width:100%; perspective:1800px; }
+
+  .card-inner{
+    position:relative;
+    width:100%;
+    transform-style:preserve-3d;
+    transition:transform 0.9s cubic-bezier(.22,.9,.32,1);
+    cursor:pointer;
+  }
+  .card-inner.flipped{ transform:rotateY(180deg); }
+
+  .face{
+    position:relative;
+    width:100%;
+    display:flex;
+    backface-visibility:hidden;
+    border-radius:10px;
+    background:var(--paper);
+    box-shadow:
+      0 28px 60px -20px rgba(30,20,0,0.28),
+      0 0 0 1px rgba(19,42,74,0.06);
+    overflow:hidden;
+    min-height:300px;
+  }
+
+  .back{ position:absolute; inset:0; transform:rotateY(180deg); }
+
+  /* ---- LEFT BRAND BAND ---- */
+  .band{
+    position:relative;
+    width:96px;
+    flex-shrink:0;
+    background: linear-gradient(200deg, var(--amber) 0%, var(--rust) 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+
+  .band-stripes{
+    position:absolute;
+    inset:0;
+    background:repeating-linear-gradient(
+      -45deg,
+      rgba(19,42,74,0.16) 0px, rgba(19,42,74,0.16) 8px,
+      transparent 8px, transparent 20px
+    );
+    opacity:0.5;
+  }
+
+  .band-icon{
+    position:relative;
+    width:34px; height:34px;
+    z-index:2;
+    margin-bottom:120px;
+  }
+
+  .band-text{
+    position:absolute;
+    bottom:26px;
+    left:50%;
+    transform:translateX(-50%) rotate(180deg);
+    writing-mode:vertical-rl;
+    color:var(--navy);
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    z-index:2;
+  }
+
+  /* ---- MAIN CONTENT ---- */
+  .content{
+    position:relative;
+    flex:1;
+    padding:32px 30px 26px 28px;
+    z-index:2;
+  }
+
+  .eyebrow{
+    font-size:10.5px;
+    letter-spacing:0.24em;
+    text-transform:uppercase;
+    color:var(--rust);
+    font-weight:700;
+    margin-bottom:10px;
+  }
+
+  .name{
+    font-family:'Cormorant Garamond', serif;
+    font-size:clamp(28px, 6.6vw, 36px);
+    font-weight:700;
+    color:var(--navy);
+    letter-spacing:0.01em;
+    line-height:1.05;
+    margin:0 0 5px 0;
+  }
+
+  .title{
+    font-size:12px;
+    letter-spacing:0.06em;
+    color:var(--slate);
+    font-weight:600;
+    margin-bottom:18px;
+  }
+
+  .rule{
+    width:40px; height:3px;
+    background: linear-gradient(90deg, var(--amber), var(--rust));
+    border-radius:2px;
+    margin-bottom:18px;
+  }
+
+  .contact{ display:flex; flex-direction:column; gap:9px; }
+
+  .contact-row{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    font-size:12.5px;
+    color:var(--ink);
+    font-weight:500;
+    line-height:1.4;
+  }
+
+  .contact-label{
+    color:var(--navy-2);
+    font-size:9px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    font-weight:700;
+    width:48px;
+    flex-shrink:0;
+    padding-top:1px;
+    opacity:0.65;
+  }
+
+  .contact-row a{ color:var(--ink); text-decoration:none; word-break:break-word; }
+  .contact-row a:hover{ color:var(--rust); }
+
+  .flip-affordance{
+    margin-top:20px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:9px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--slate);
+    font-weight:700;
+  }
+  .flip-affordance svg{ width:11px; height:11px; color:var(--rust); }
+
+  .social-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:16px;
+  }
+
+  .social-icon{
+    width:30px; height:30px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    text-decoration:none;
+    flex-shrink:0;
+    box-shadow:0 3px 8px -2px rgba(19,42,74,0.35);
+    transition:transform 0.15s ease;
+  }
+  .social-icon:hover{ transform:translateY(-2px); }
+  .social-icon svg{ width:16px; height:16px; }
+  .social-icon.wa{ background:#25D366; }
+  .social-icon.wc{ background:#07C160; }
+  .social-icon.fb{ background:#1877F2; }
+
+  /* strata band across bottom of content area */
+  .strata{
+    position:absolute;
+    left:96px; right:0; bottom:0;
+    height:30%;
+    opacity:0.9;
+    pointer-events:none;
+    z-index:1;
+  }
+
+  /* BACK content */
+  .back-eyebrow{
+    font-size:10.5px;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--rust);
+    font-weight:700;
+    margin-bottom:16px;
+  }
+
+  .portfolio{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px; }
+
+  .portfolio li{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    font-size:12px;
+    color:var(--ink);
+    font-weight:500;
+    line-height:1.35;
+  }
+
+  .chip{
+    flex-shrink:0;
+    width:22px; height:22px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Cormorant Garamond', serif;
+    font-weight:700;
+    font-size:12px;
+    color:#fff;
+  }
+  .chip.c1{ background:var(--amber); }
+  .chip.c2{ background:var(--rust); }
+  .chip.c3{ background:var(--slate); }
+  .chip.c4{ background:var(--olive); }
+  .chip.c5{ background:var(--navy-2); }
+
+  .back-foot{
+    margin-top:16px;
+    font-size:9.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    line-height:1.6;
+    font-weight:600;
+  }
+
+  @media (max-width:420px){
+    .band{ width:74px; }
+    .content{ padding:26px 22px 22px 22px; }
+    .strata{ left:74px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="hint">Tap the card to view group affiliations</div>
+
+  <div class="card">
+    <div class="card-inner" id="cardInner">
+
+      <div class="face front">
+        <div class="band">
+          <div class="band-stripes"></div>
+          <!-- crane silhouette icon -->
+          <svg class="band-icon" viewBox="0 0 48 48" fill="none" stroke="var(--navy)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="10" y1="44" x2="10" y2="8"/>
+            <line x1="10" y1="8" x2="38" y2="8"/>
+            <line x1="10" y1="16" x2="30" y2="8"/>
+            <line x1="34" y1="8" x2="34" y2="20"/>
+            <line x1="6" y1="44" x2="16" y2="44"/>
+          </svg>
+          <div class="band-text">Managing Director</div>
+        </div>
+
+        <div class="content">
+          <div class="name">Saroj Gautam</div>
+          <div class="title">Global Mining Industries Pvt. Ltd. · Nepal</div>
+          <div class="rule"></div>
+
+          <div class="contact">
+            <div class="contact-row">
+              <span class="contact-label">Phone</span>
+              <a href="tel:+9779855067806">+977&nbsp;98550&nbsp;67806</a>
+            </div>
+            <div class="contact-row">
+              <span class="contact-label">Email</span>
+              <a href="mailto:sarojgautam@globalminingindustries.com">sarojgautam@globalminingindustries.com</a>
+            </div>
+            <div class="contact-row">
+              <span class="contact-label">Address</span>
+              <span>Hetauda-06, Makwanpur, Nepal</span>
+            </div>
+          </div>
+
+          <div class="social-row">
+            <a class="social-icon wa" href="https://wa.me/9779855067806" target="_blank" rel="noopener" aria-label="WhatsApp">
+              <svg viewBox="0 0 32 32" fill="currentColor"><path d="M16.02 3C9.4 3 4 8.36 4 15c0 2.36.66 4.55 1.8 6.43L4 29l7.76-1.75A11.94 11.94 0 0 0 16.02 27C22.63 27 28 21.64 28 15S22.63 3 16.02 3Zm0 21.8c-1.98 0-3.83-.55-5.42-1.5l-.39-.23-4.6 1.04 1.02-4.5-.25-.4A9.7 9.7 0 0 1 6.2 15c0-5.42 4.4-9.8 9.82-9.8 5.4 0 9.8 4.38 9.8 9.8 0 5.42-4.4 9.8-9.8 9.8Zm5.38-7.34c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.66.15-.2.3-.76.96-.93 1.15-.17.2-.34.22-.64.07-.3-.15-1.24-.46-2.36-1.47-.87-.78-1.46-1.74-1.63-2.04-.17-.3-.02-.46.13-.6.13-.13.3-.34.45-.5.15-.18.2-.3.3-.5.1-.2.05-.38-.02-.53-.08-.15-.66-1.6-.9-2.2-.24-.57-.48-.5-.66-.5-.17-.01-.37-.01-.57-.01-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.87 1.22 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.75-.71 2-1.4.24-.68.24-1.27.17-1.4-.07-.13-.27-.2-.57-.35Z"/></svg>
+            </a>
+            <a class="social-icon wc" href="weixin://" aria-label="WeChat: Saroj_Gautam806">
+              <svg viewBox="0 0 32 32" fill="currentColor"><path d="M11.5 6.5C6.8 6.5 3 9.7 3 13.6c0 2.24 1.24 4.24 3.2 5.56l-.8 2.4 2.78-1.4c.9.25 1.85.4 2.85.4.26 0 .52-.01.77-.03a6.9 6.9 0 0 1-.3-2c0-4.14 3.9-7.5 8.7-7.5.3 0 .6.01.9.04C20.4 8.4 16.4 6.5 11.5 6.5Zm-2.9 4.9a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Zm5.8 0a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Zm7.3 1.7c-4.14 0-7.5 2.87-7.5 6.4 0 3.53 3.36 6.4 7.5 6.4.85 0 1.66-.12 2.4-.33l2.4 1.2-.66-2.02C27.5 23.9 28.6 22.15 28.6 20c0-3.53-3.36-6.4-7.5-6.4h-.4Zm-2.6 3.9a.95.95 0 1 1 0 1.9.95.95 0 0 1 0-1.9Zm5.2 0a.95.95 0 1 1 0 1.9.95.95 0 0 1 0-1.9Z"/></svg>
+            </a>
+          </div>
+
+          <div class="flip-affordance">
+            View all affiliated companies
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </div>
+        </div>
+
+        <svg class="strata" viewBox="0 0 400 110" preserveAspectRatio="none">
+          <path d="M0,110 L0,70 L50,50 L95,66 L150,38 L205,60 L260,34 L315,58 L360,42 L400,64 L400,110 Z" fill="var(--amber)" opacity="0.85"/>
+          <path d="M0,110 L0,86 L60,74 L130,84 L200,68 L270,80 L340,66 L400,78 L400,110 Z" fill="var(--rust)" opacity="0.8"/>
+          <path d="M0,110 L0,98 L90,94 L190,100 L290,92 L400,98 L400,110 Z" fill="var(--navy)" opacity="0.5"/>
+        </svg>
+      </div>
+
+      <div class="face back">
+        <div class="band">
+          <div class="band-stripes"></div>
+          <svg class="band-icon" viewBox="0 0 48 48" fill="none" stroke="var(--navy)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 30 Q8 12 24 11 Q40 12 40 30 Z"/>
+            <line x1="5" y1="30" x2="43" y2="30"/>
+          </svg>
+          <div class="band-text">Group Portfolio</div>
+        </div>
+
+        <div class="content">
+          <div class="back-eyebrow">Group Affiliations</div>
+          <ul class="portfolio">
+            <li><span class="chip c1">I</span> Global Mining Industries Pvt. Ltd., Nepal</li>
+            <li><span class="chip c2">II</span> Shivank Engineering &amp; Services Pvt. Ltd., Nepal</li>
+            <li><span class="chip c3">III</span> Om Atut Construction Pvt. Ltd., Nepal</li>
+            <li><span class="chip c4">IV</span> Kamaladevi Khanij Udhyog Pvt. Ltd., Nepal</li>
+            <li><span class="chip c5">V</span> Progressive Mining and Construction Pvt. Ltd., Nepal</li>
+          </ul>
+          <div class="back-foot">Saroj Gautam &nbsp;·&nbsp; +977 98550 67806<br>Hetauda-06, Makwanpur, Nepal</div>
+        </div>
+
+        <svg class="strata" viewBox="0 0 400 90" preserveAspectRatio="none">
+          <path d="M0,90 L0,58 L70,48 L150,60 L230,42 L310,56 L400,46 L400,90 Z" fill="var(--amber)" opacity="0.75"/>
+          <path d="M0,90 L0,74 L100,68 L220,76 L320,66 L400,72 L400,90 Z" fill="var(--rust)" opacity="0.7"/>
+        </svg>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  const inner = document.getElementById('cardInner');
+  inner.addEventListener('click', () => inner.classList.toggle('flipped'));
+</script>
+
+</body>
+</html>
